@@ -47,6 +47,13 @@ class CheckTests(unittest.TestCase):
     def test_integer(self):
         self.check("PORT=private123", 1, "expected an integer")
 
+    def test_quoted_spaces_are_a_value_not_empty(self):
+        self.check('PORT=80\nTOKEN="   "', 0, "OK", '[types]\nTOKEN="string"')
+
+    def test_quoted_padding_is_kept_but_unquoted_padding_is_trimmed(self):
+        self.check('PORT=" 80 "\nTOKEN=ok', 1, "expected an integer")
+        self.check("PORT=  80  \nTOKEN=ok", 0, "OK")
+
     def test_boolean(self):
         self.check("TOKEN=private123", 1, "expected a boolean", '[types]\nTOKEN="boolean"')
 
