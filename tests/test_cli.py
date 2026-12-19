@@ -47,6 +47,14 @@ class CheckTests(unittest.TestCase):
     def test_integer(self):
         self.check("PORT=private123", 1, "expected an integer")
 
+    def test_quoted_spaces_are_kept_and_unquoted_spaces_are_trimmed(self):
+        # Quotes mean a literal value, so a quoted blank is a value, not "empty".
+        self.check('PORT="   "\nTOKEN=x', 0, "OK", '[types]\nPORT="string"')
+        self.check('PORT="  80  "\nTOKEN=x', 1, "expected an integer")
+        self.check("PORT=  80  \nTOKEN=x", 0, "OK")
+        self.check("PORT=   \nTOKEN=x", 1, "empty")
+        self.check("PORT=80\nTOKEN=  true  ", 0, "OK", '[types]\nTOKEN="boolean"')
+
     def test_boolean(self):
         self.check("TOKEN=private123", 1, "expected a boolean", '[types]\nTOKEN="boolean"')
 
