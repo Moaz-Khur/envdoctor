@@ -38,6 +38,11 @@ class CheckTests(unittest.TestCase):
                             0, "OK")
         self.assertEqual(output.splitlines(), [f"{key:<20} OK" for key in ("PORT", "TOKEN")])
 
+    def test_quoted_value_keeps_inner_whitespace(self):
+        output = self.check('A="   "\nB="  hi  "\nC=  80  \n', 0, "OK",
+                            config='[types]\nC="integer"', template="A=\nB=\nC=\n")
+        self.assertEqual(output.count("OK"), 3)
+
     def test_missing(self):
         self.check("PORT=80", 1, "missing")
 
